@@ -16,10 +16,12 @@ import type { OpenApiDocument } from "../../lib/openapi/types";
 type Props = {
   apiSpec: OpenApiDocument;
   openApiHref: string;
+  openApiYamlHref?: string;
   frontmatter: { title: string; specVersion: string; versionBasePath: string };
 };
 
-const { apiSpec, openApiHref, frontmatter } = Astro.props as Props;
+const { apiSpec, openApiHref, openApiYamlHref, frontmatter } =
+  Astro.props as Props;
 const schemas = apiSpec.components?.schemas ?? {};
 const response = apiSpec.paths["/responses"]?.post?.responses?.["200"];
 const streamingSchema =
@@ -78,9 +80,26 @@ const apiObjectSchemaNames = [
       Reference <span aria-hidden="true">/</span>
       <span data-reference-category>Endpoints</span>
     </p>
-    <a class="openapi-link" href={openApiHref} target="_blank" rel="noreferrer"
-      >OpenAPI JSON</a
-    >
+    <div class="openapi-links">
+      <a
+        class="openapi-link"
+        href={openApiHref}
+        target="_blank"
+        rel="noreferrer">OpenAPI JSON</a
+      >
+      {
+        openApiYamlHref && (
+          <a
+            class="openapi-link"
+            href={openApiYamlHref}
+            download
+            aria-label="OpenAPI YAML"
+          >
+            YAML
+          </a>
+        )
+      }
+    </div>
   </div>
 
   <div data-create-heading>

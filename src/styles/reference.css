@@ -48,10 +48,17 @@
   gap: 12px;
 }
 
-.openapi-link {
+.openapi-links {
   position: absolute;
   right: 0;
   top: 38px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.openapi-link {
   white-space: nowrap;
   padding: 6px 10px;
   border: 1px solid var(--reference-rule);
@@ -475,7 +482,7 @@
     margin-right: 0;
   }
 
-  .openapi-link {
+  .openapi-links {
     position: static;
   }
 
