@@ -64,6 +64,28 @@ class ArchiveOpenApiReleaseTests(unittest.TestCase):
             self.assertEqual(input_path.read_text(encoding="utf-8"), canonical_content)
             self.assertEqual(output_path.read_text(encoding="utf-8"), release_content)
 
+    def test_rejects_boolean_and_number_changes_in_a_dated_release(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            current = root / "openapi.json"
+            for number, flag in [(0, False), (1, True)]:
+                with self.subTest(number=number):
+                    releases = root / f"releases-{number}"
+                    schema = {"enum": [number]}
+                    document = {
+                        "info": {"version": "2026-04-24"},
+                        "components": {"schemas": {"Flag": schema}},
+                    }
+                    current.write_text(json.dumps(document), encoding="utf-8")
+                    archived, _ = archive_release(current, releases)
+                    original = archived.read_bytes()
+
+                    schema["enum"] = [flag]
+                    current.write_text(json.dumps(document), encoding="utf-8")
+                    with self.assertRaisesRegex(RuntimeError, "Refusing to overwrite"):
+                        archive_release(current, releases)
+                    self.assertEqual(archived.read_bytes(), original)
+
     def test_rejects_a_malformed_existing_release(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
