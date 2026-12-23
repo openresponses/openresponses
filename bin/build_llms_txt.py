@@ -361,7 +361,6 @@ def generate_llms_txt(output_path: str) -> bool:
             text = clean_html_to_text(main_html)
             page_contents[key] = {
                 "text": text,
-                "info": info,
             }
             print(f"    [OK] Extracted {len(text)} characters")
         else:
@@ -423,27 +422,11 @@ def generate_llms_txt(output_path: str) -> bool:
     content.append("## Documentation")
     content.append("")
 
-    for key in [
-        "overview",
-        "specification",
-        "reference",
-        "compliance",
-        "governance",
-        "changelog",
-    ]:
+    for key, info in PAGES.items():
         data = page_contents.get(key)
-        if data and data["text"]:
-            info = data["info"]
-            excerpt = extract_first_paragraph(data["text"], max_chars=250)
-
-            if excerpt:
-                content.append(
-                    f"- [{info['title']}]({info['url']}): {info['description']}. {excerpt}"
-                )
-            else:
-                content.append(
-                    f"- [{info['title']}]({info['url']}): {info['description']}"
-                )
+        excerpt = extract_first_paragraph(data["text"], max_chars=250) if data else ""
+        link = f"- [{info['title']}]({info['url']}): {info['description']}"
+        content.append(f"{link}. {excerpt}" if excerpt else link)
 
     content.append("")
 
