@@ -32,26 +32,33 @@ function parseArgs(argv: string[]): CliArgs {
 
   while (i < argv.length) {
     const arg = argv[i];
-    const nextArg = argv[i + 1];
+    const readValue = () => {
+      const value = argv[i + 1];
+      if (!value || value.startsWith("-")) {
+        console.error(`${colors.red("Error:")} Missing value for ${arg}`);
+        process.exit(1);
+      }
+      return value;
+    };
 
     switch (arg) {
       case "--base-url":
       case "-u":
-        args.baseUrl = nextArg;
+        args.baseUrl = readValue();
         i += 2;
         break;
       case "--api-key":
       case "-k":
-        args.apiKey = nextArg;
+        args.apiKey = readValue();
         i += 2;
         break;
       case "--model":
       case "-m":
-        args.model = nextArg;
+        args.model = readValue();
         i += 2;
         break;
       case "--auth-header":
-        args.authHeader = nextArg;
+        args.authHeader = readValue();
         i += 2;
         break;
       case "--no-bearer":
@@ -60,7 +67,9 @@ function parseArgs(argv: string[]): CliArgs {
         break;
       case "--filter":
       case "-f":
-        args.filter = nextArg.split(",").map((s) => s.trim());
+        args.filter = readValue()
+          .split(",")
+          .map((s) => s.trim());
         i += 2;
         break;
       case "--verbose":
@@ -78,7 +87,10 @@ function parseArgs(argv: string[]): CliArgs {
         i += 1;
         break;
       default:
-        i += 1;
+        console.error(
+          `${colors.red("Error:")} Unknown option. Run with --help for usage information.`,
+        );
+        process.exit(1);
     }
   }
 
