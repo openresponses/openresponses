@@ -41,7 +41,8 @@ def archive_release(input_path: Path, output_dir: Path) -> tuple[Path, bool]:
             existing_document = json.loads(output_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             raise RuntimeError(f"Cannot read existing release {output_path}.") from exc
-        if existing_document != document:
+        # Python container equality treats true as 1 and false as 0, unlike JSON.
+        if json.dumps(existing_document, sort_keys=True) != json.dumps(document, sort_keys=True):
             raise RuntimeError(
                 f"Refusing to overwrite immutable release {output_path}. "
                 "Update info.version before releasing a changed specification."
