@@ -147,7 +147,16 @@ const streamingEvents: ResponseValidator = (_, context) => {
 
 const streamingSchema: ResponseValidator = (_, context) => {
   if (!context.streaming || !context.sseResult) return [];
-  return context.sseResult.errors;
+  const { errors, events } = context.sseResult;
+  if (context.transport !== "http") return errors;
+  const mismatches = events.flatMap(({ event, validationResult }) => {
+    if (!validationResult.success || event === validationResult.data.type)
+      return [];
+    return [
+      `SSE event "${event}" does not match payload type "${validationResult.data.type}"`,
+    ];
+  });
+  return [...errors, ...mismatches];
 };
 
 const webSocketBrowserUnsupported = (config: TestConfig) => {
