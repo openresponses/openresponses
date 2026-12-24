@@ -285,3 +285,45 @@ test("template setup and custom runner failures each report a terminal result", 
     ).toEqual([result]);
   }
 });
+
+describe("HTTP error responses", () => {
+  test.each([true, false])(
+    "keeps the JSON error body when streaming is %s",
+    async (streaming) => {
+      const body = { error: { message: "Model is unavailable" } };
+      const server = Bun.serve({
+        hostname: "127.0.0.1",
+        port: 0,
+        async fetch(request) {
+          await request.text();
+          return Response.json(body, { status: 429 });
+        },
+      });
+      const [result] = await runAllTests(
+        { ...config(server), timeoutMs: 2000 },
+        () => {},
+        [{ ...httpTemplate, streaming }],
+      );
+      expect(result.status).toBe("failed");
+      expect(result.errors).toEqual([`HTTP 429: ${JSON.stringify(body)}`]);
+      expect(result.response).toEqual(body);
+    },
+  );
+
+  test("retains the status and text of an upstream gateway error", async () => {
+    const server = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      async fetch(request) {
+        await request.text();
+        return new Response("Bad Gateway", { status: 502 });
+      },
+    });
+    const [result] = await runAllTests(
+      { ...config(server), timeoutMs: 2000 },
+      () => {},
+      [{ ...httpTemplate, streaming: true }],
+    );
+    expect(result.errors).toEqual(["HTTP 502: Bad Gateway"]);
+  });
+});

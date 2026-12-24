@@ -966,13 +966,17 @@ async function readResponseBody(
   response: Response,
   streaming = false,
 ): Promise<{ rawData: unknown; sseResult?: SSEParseResult }> {
-  if (streaming) {
+  if (streaming && response.ok) {
     const sseResult = await parseSSEStream(response);
     return { rawData: sseResult.finalResponse, sseResult };
   }
 
-  const contentType = response.headers.get("content-type") ?? "";
-  if (contentType.includes("application/json")) {
+  const contentType = response.headers
+    .get("content-type")
+    ?.split(";")[0]
+    .trim()
+    .toLowerCase();
+  if (contentType === "application/json" || contentType?.endsWith("+json")) {
     return { rawData: await response.json() };
   }
 
@@ -1712,7 +1716,9 @@ async function runTest(
         duration,
         request: displayRequest(requestBody, streaming),
         response: rawData,
-        errors: [`HTTP ${response.status}: ${String(rawData)}`],
+        errors: [
+          `HTTP ${response.status}: ${typeof rawData === "string" ? rawData : JSON.stringify(rawData)}`,
+        ],
         streamEvents: sseResult?.events.length,
       };
     }
