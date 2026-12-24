@@ -1,4 +1,6 @@
 import { describe, expect, it } from "bun:test";
+import { responseResourceSchema } from "../generated/kubb/zod/responseResourceSchema";
+import { responseFixture } from "./compliance-test-fixtures";
 import { webSocketErrorEventSchema } from "../generated/kubb/zod/webSocketErrorEventSchema";
 import { webSocketResponseCreateEventSchema } from "../generated/kubb/zod/webSocketResponseCreateEventSchema";
 import { testTemplates } from "./compliance-tests";
@@ -132,5 +134,32 @@ describe("WebSocket compliance coverage", () => {
         transport: "websocket",
       }).validationResult.success,
     ).toBe(true);
+  });
+});
+
+describe("HTTP streaming compliance", () => {
+  it("compares the SSE event name with the type in the payload", () => {
+    const template = testTemplates.find((t) => t.id === "streaming-response")!;
+    const response = responseResourceSchema.parse(responseFixture);
+    const payload = {
+      type: "response.completed",
+      sequence_number: 1,
+      response,
+    };
+    const validate = (eventName: string) => {
+      const event = parseStreamingEventData(payload, eventName);
+      expect(event.validationResult.success).toBe(true);
+      return template.validators!.flatMap((check) =>
+        check(response, {
+          streaming: true,
+          transport: "http",
+          sseResult: { events: [event], errors: [], finalResponse: response },
+        }),
+      );
+    };
+    expect(validate("response.completed")).toEqual([]);
+    expect(validate("response.failed")).toEqual([
+      expect.stringContaining("response.failed"),
+    ]);
   });
 });
