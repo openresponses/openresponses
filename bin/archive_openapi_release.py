@@ -4,6 +4,7 @@
 import argparse
 import json
 import sys
+import tempfile
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -25,6 +26,22 @@ def _release_version(document: dict[str, Any]) -> str:
     return version
 
 
+def _publish_release(output_path: Path, content: str) -> bool:
+    """Publish complete bytes in one step, leaving a concurrent winner untouched."""
+    try:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=output_path.parent) as directory:
+            staged = Path(directory) / output_path.name
+            staged.write_text(content, encoding="utf-8")
+            try:
+                output_path.hardlink_to(staged)
+            except FileExistsError:
+                return False
+    except OSError as exc:
+        raise RuntimeError(f"Cannot publish release {output_path}: {exc}") from exc
+    return True
+
+
 def archive_release(input_path: Path, output_dir: Path) -> tuple[Path, bool]:
     try:
         content = input_path.read_text(encoding="utf-8")
@@ -36,7 +53,7 @@ def archive_release(input_path: Path, output_dir: Path) -> tuple[Path, bool]:
 
     version = _release_version(document)
     output_path = output_dir / version / "openapi.json"
-    if output_path.exists():
+    if output_path.exists() or not _publish_release(output_path, content):
         try:
             existing_document = json.loads(output_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
@@ -48,8 +65,6 @@ def archive_release(input_path: Path, output_dir: Path) -> tuple[Path, bool]:
             )
         return output_path, False
 
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(content, encoding="utf-8")
     return output_path, True
 
 
