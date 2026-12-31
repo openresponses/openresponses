@@ -11,16 +11,23 @@ function decodePointerSegment(seg: string): string {
   return seg.replace(/~1/g, "/").replace(/~0/g, "~");
 }
 
-export function getByJsonPointer(doc: unknown, pointer: string): unknown {
+function pointerSegments(pointer: string): string[] | undefined {
   if (!pointer.startsWith("#/")) return undefined;
-  const parts = pointer
-    .slice(2)
-    .split("/")
-    .map((s) => decodePointerSegment(s));
+  try {
+    return decodeURIComponent(pointer.slice(2))
+      .split("/")
+      .map(decodePointerSegment);
+  } catch {
+    return undefined;
+  }
+}
 
+export function getByJsonPointer(doc: unknown, pointer: string): unknown {
+  const parts = pointerSegments(pointer);
+  if (!parts) return undefined;
   let cur: any = doc;
   for (const p of parts) {
-    if (cur == null) return undefined;
+    if (cur == null || !Object.hasOwn(cur, p)) return undefined;
     cur = cur[p];
   }
   return cur;
@@ -72,8 +79,10 @@ export function derefResponse(
 }
 
 export function refName(ref: string): string | null {
-  // Common format: #/components/schemas/Foo
-  const m = ref.match(/#\/components\/schemas\/([^/]+)$/);
-  if (m) return decodePointerSegment(m[1]);
-  return null;
+  const parts = pointerSegments(ref);
+  return parts?.length === 3 &&
+    parts[0] === "components" &&
+    parts[1] === "schemas"
+    ? parts[2]
+    : null;
 }
