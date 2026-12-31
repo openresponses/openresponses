@@ -1,3 +1,4 @@
+import { refName, resolveRef as resolvePointer } from "./resolve";
 import type { OpenApiDocument, OpenApiSchema } from "./types";
 
 type EnumValue = string | number | boolean | null;
@@ -26,20 +27,13 @@ const filterDisallowedProperties = (
     ),
   ) as Record<string, OpenApiSchemaExt>;
 
-const getSchemaFromRef = (doc: OpenApiDocument, ref: string) => {
-  const refName = ref.split("/").pop();
-  if (!refName) return null;
-  return (doc.components?.schemas?.[refName] ??
-    null) as OpenApiSchemaExt | null;
-};
-
 export const resolveRef = (
   doc: OpenApiDocument,
   schema?: OpenApiSchemaExt | null,
 ): OpenApiSchemaExt | null => {
   if (!schema) return null;
   if (!schema.$ref) return schema;
-  return getSchemaFromRef(doc, schema.$ref) ?? schema;
+  return resolvePointer<OpenApiSchemaExt>(doc, schema.$ref) ?? null;
 };
 
 export const getAddedIn = (
@@ -57,7 +51,7 @@ export const getAddedIn = (
 };
 
 export const getRefName = (schema?: OpenApiSchemaExt | null) =>
-  schema?.$ref?.split("/").pop() ?? null;
+  schema?.$ref ? refName(schema.$ref) : null;
 
 export const getDescription = (
   doc: OpenApiDocument,
@@ -85,7 +79,7 @@ export const getTypeLabel = (
   schema?: OpenApiSchemaExt | null,
 ): string => {
   if (!schema) return "unknown";
-  if (schema.$ref) return getRefName(schema) || "unknown";
+  if (schema.$ref) return getRefName(schema) ?? getTypeSummary(doc, schema);
   if (schema.properties || schema.additionalProperties) return "object";
   if (schema.items) return getTypeLabel(doc, schema.items as OpenApiSchemaExt);
   if (schema.type) return schema.type;
@@ -113,9 +107,18 @@ export const getTypeSummary = (
   doc: OpenApiDocument,
   schema?: OpenApiSchemaExt | null,
 ): string => {
+  const visiting = new Set<string>();
   const summarize = (value?: OpenApiSchemaExt | null): string[] => {
     if (!value) return ["unknown"];
-    if (value.$ref) return [getRefName(value) || "unknown"];
+    if (value.$ref) {
+      const name = getRefName(value);
+      if (name) return [name];
+      if (visiting.has(value.$ref)) return ["unknown"];
+      visiting.add(value.$ref);
+      const summary = summarize(resolveRef(doc, value));
+      visiting.delete(value.$ref);
+      return summary;
+    }
     if (value.enum?.length === 1) {
       return [JSON.stringify(value.enum[0]) ?? "unknown"];
     }

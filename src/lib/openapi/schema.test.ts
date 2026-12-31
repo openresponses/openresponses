@@ -1,7 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { buildReferenceIndex } from "./referenceIndex";
-import { getAddedIn, getTypeSummary } from "./schema";
+import {
+  getAddedIn,
+  getDescription,
+  getRefName,
+  getTypeSummary,
+} from "./schema";
 import type { OpenApiDocument } from "./types";
 
 const doc: OpenApiDocument = {
@@ -16,6 +21,62 @@ const doc: OpenApiDocument = {
     },
   },
 };
+
+describe("local schema pointers", () => {
+  const document: OpenApiDocument = {
+    openapi: "3.1.0",
+    paths: {},
+    components: {
+      schemas: {
+        status: { type: "integer", description: "Unrelated component" },
+        "Response.Detail": {
+          type: "object",
+          "x-openresponses-added-in": "2026-04-24",
+          properties: {
+            status: { type: "string", description: "Response status" },
+            "a/b~c d": { type: "number", description: "Escaped property" },
+          },
+        },
+      },
+    },
+  };
+
+  test("a nested property is not a link to a same-named component", () => {
+    const field = {
+      $ref: "#/components/schemas/Response.Detail/properties/status",
+    };
+    expect(getDescription(document, field)).toBe("Response status");
+    expect(getTypeSummary(document, field)).toBe("string");
+    expect(getRefName(field)).toBeNull();
+  });
+
+  test("stops at recursive nested pointers and ignores malformed fragments", () => {
+    const items = { $ref: "#/components/schemas/Tree/properties/children" };
+    const tree = {
+      ...doc,
+      components: {
+        schemas: {
+          Tree: { properties: { children: { type: "array", items } } },
+        },
+      },
+    };
+    expect(getTypeSummary(tree, items)).toBe("unknown[]");
+    expect(getTypeSummary(doc, { $ref: "#/components/schemas/%zz" })).toBe(
+      "unknown",
+    );
+  });
+
+  test("decodes fragment escapes before JSON pointer escapes", () => {
+    const ref = { $ref: "#/components/schemas/Response%2EDetail" };
+    expect(getRefName(ref)).toBe("Response.Detail");
+    expect(getAddedIn(document, ref)).toBe("2026-04-24");
+    expect(
+      getDescription(document, {
+        $ref: "#/components/schemas/Response.Detail/properties/a%7E1b~0c%20d",
+      }),
+    ).toBe("Escaped property");
+  });
+});
 
 describe("getAddedIn", () => {
   test("reads a version directly from a schema", () => {
