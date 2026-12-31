@@ -38,6 +38,65 @@ describe("getAddedIn", () => {
   });
 });
 
+describe("composed object rows", () => {
+  test("keeps inherited and local fields and combines required lists", () => {
+    const document: OpenApiDocument = {
+      ...doc,
+      components: {
+        schemas: {
+          Base: {
+            type: "object",
+            properties: {
+              model: { type: "string" },
+              metadata: { type: "object" },
+            },
+            required: ["model"],
+          },
+          Request: {
+            type: "object",
+            allOf: [
+              { $ref: "#/components/schemas/Base" },
+              { required: ["stream"] },
+            ],
+            properties: {
+              input: { type: "string" },
+              stream: { type: "boolean" },
+            },
+            required: ["input"],
+          },
+        },
+      },
+    };
+    const { parameterRows, sections } = buildReferenceIndex(document, {
+      $ref: "#/components/schemas/Request",
+    });
+    const expected = {
+      model: true,
+      metadata: false,
+      input: true,
+      stream: true,
+    };
+    for (const rows of [
+      parameterRows,
+      sections.objects.find((section) => section.name === "Request")!.rows,
+    ]) {
+      expect(
+        Object.fromEntries(rows.map((row) => [row.name, row.required])),
+      ).toEqual(expected);
+    }
+  });
+
+  test("does not reintroduce a local field excluded by an allOf branch", () => {
+    const hidden = { type: "string", "x-openresponses-disallowed": true };
+    const { parameterRows } = buildReferenceIndex(doc, {
+      type: "object",
+      properties: { input: { type: "string" }, internal: { type: "string" } },
+      allOf: [{ properties: { internal: hidden } }],
+    });
+    expect(parameterRows.map((row) => row.name)).toEqual(["input"]);
+  });
+});
+
 describe("getTypeSummary", () => {
   test.each(["openapi.json", "2026-01-15/openapi.json"])(
     "summarizes published request and object rows from %s",

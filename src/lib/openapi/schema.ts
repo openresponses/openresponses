@@ -245,7 +245,7 @@ export const getSchemaProperties = (
 ): Record<string, OpenApiSchemaExt> | null => {
   if (!schema) return null;
   if (schema.$ref) return getSchemaProperties(doc, resolveRef(doc, schema));
-  if (schema.type === "object" && schema.properties) {
+  if (schema.properties && !schema.allOf) {
     return filterDisallowedProperties(
       schema.properties as Record<string, OpenApiSchemaExt>,
     );
@@ -256,7 +256,12 @@ export const getSchemaProperties = (
   if (schema.allOf) {
     const merged: Record<string, OpenApiSchemaExt> = {};
     const disallowed = new Set<string>();
-    for (const item of schema.allOf) {
+    // Sibling properties also apply. Merge them last so they can supply
+    // local descriptions while respecting exclusions from any branch.
+    const parts = schema.properties
+      ? [...schema.allOf, { properties: schema.properties }]
+      : schema.allOf;
+    for (const item of parts) {
       const itemSchema = resolveRef(doc, item as OpenApiSchemaExt);
       const itemProperties = itemSchema?.properties as
         | Record<string, OpenApiSchemaExt | false>
@@ -284,7 +289,7 @@ export const getSchemaProperties = (
         }
       }
     }
-    if (Object.keys(merged).length > 0) return merged;
+    if (Object.keys(merged).length > 0 || schema.properties) return merged;
   }
   if (schema.anyOf) {
     for (const item of schema.anyOf) {
@@ -307,19 +312,20 @@ export const getSchemaRequired = (
 ): string[] => {
   if (!schema) return [];
   if (schema.$ref) return getSchemaRequired(doc, resolveRef(doc, schema));
-  if (schema.type === "object") return schema.required ?? [];
   if (schema.type === "array" && schema.items) {
     return getSchemaRequired(doc, schema.items as OpenApiSchemaExt);
   }
   if (schema.allOf) {
     return Array.from(
-      new Set(
-        schema.allOf.flatMap((item) =>
+      new Set([
+        ...(schema.required ?? []),
+        ...schema.allOf.flatMap((item) =>
           getSchemaRequired(doc, item as OpenApiSchemaExt),
         ),
-      ),
+      ]),
     );
   }
+  if (schema.type === "object" || schema.required) return schema.required ?? [];
   if (schema.anyOf) {
     for (const item of schema.anyOf) {
       const req = getSchemaRequired(doc, item as OpenApiSchemaExt);
