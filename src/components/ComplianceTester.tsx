@@ -6,15 +6,11 @@ import {
   type TestConfig,
 } from "../lib/compliance-tests";
 
-interface Props {
-  defaultApiKey?: string;
-}
-
-export default function ComplianceTester({ defaultApiKey = "" }: Props) {
+export default function ComplianceTester() {
   const id = useId();
   const [config, setConfig] = useState<TestConfig>({
     baseUrl: "https://api.openai.com/v1",
-    apiKey: defaultApiKey,
+    apiKey: "",
     authHeaderName: "Authorization",
     useBearerPrefix: true,
     model: "gpt-4o-mini",
