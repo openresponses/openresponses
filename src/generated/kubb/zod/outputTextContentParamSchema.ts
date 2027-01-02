@@ -9,7 +9,6 @@ import { z } from "zod";
 export const outputTextContentParamSchema = z.object({
   type: z
     .enum(["output_text"])
-    .default("output_text")
     .describe("The content type. Always `output_text`."),
   text: z.string().max(10485760).describe("The text content."),
   annotations: z.optional(

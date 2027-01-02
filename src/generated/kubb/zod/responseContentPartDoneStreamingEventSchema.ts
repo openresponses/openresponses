@@ -20,7 +20,6 @@ export const responseContentPartDoneStreamingEventSchema = z
   .object({
     type: z
       .enum(["response.content_part.done"])
-      .default("response.content_part.done")
       .describe("The type of the event, always `response.content_part.done`."),
     sequence_number: z
       .number()

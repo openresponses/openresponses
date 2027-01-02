@@ -10,7 +10,7 @@ import { z } from "zod";
  */
 export const textContentSchema = z
   .object({
-    type: z.enum(["text"]).default("text"),
+    type: z.enum(["text"]),
     text: z.string(),
   })
   .describe("A text content.");

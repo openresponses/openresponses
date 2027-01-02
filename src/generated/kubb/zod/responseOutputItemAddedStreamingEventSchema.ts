@@ -13,7 +13,6 @@ export const responseOutputItemAddedStreamingEventSchema = z
   .object({
     type: z
       .enum(["response.output_item.added"])
-      .default("response.output_item.added")
       .describe("The type of the event, always `response.output_item.added`."),
     sequence_number: z
       .number()
@@ -23,7 +22,11 @@ export const responseOutputItemAddedStreamingEventSchema = z
       .number()
       .int()
       .describe("The index of the output item that was added."),
-    item: z.union([z.lazy(() => itemFieldSchema).and(z.any()), z.null()]),
+    item: z
+      .union([z.lazy(() => itemFieldSchema).and(z.unknown()), z.null()])
+      .describe(
+        "An item representing a message, tool call, tool output, reasoning, or other\nresponse element.",
+      ),
   })
   .describe(
     "A streaming event that indicated an output item was added to the response.",

@@ -12,7 +12,6 @@ export const responseReasoningSummaryDeltaStreamingEventSchema = z
   .object({
     type: z
       .enum(["response.reasoning_summary_text.delta"])
-      .default("response.reasoning_summary_text.delta")
       .describe(
         "The type of the event, always `response.reasoning_summary.delta`.",
       ),

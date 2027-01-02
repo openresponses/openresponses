@@ -13,7 +13,6 @@ export const responseOutputTextDeltaStreamingEventSchema = z
   .object({
     type: z
       .enum(["response.output_text.delta"])
-      .default("response.output_text.delta")
       .describe("The type of the event, always `response.output_text.delta`."),
     sequence_number: z
       .number()

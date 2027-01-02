@@ -13,12 +13,16 @@ export const responseQueuedStreamingEventSchema = z
   .object({
     type: z
       .enum(["response.queued"])
-      .default("response.queued")
       .describe("The type of the event, always `response.queued`."),
     sequence_number: z
       .number()
       .int()
       .describe("The sequence number of the event that was emitted."),
-    response: z.lazy(() => responseResourceSchema).and(z.any()),
+    response: z
+      .lazy(() => responseResourceSchema)
+      .and(z.unknown())
+      .describe(
+        "The complete response object that was returned by the Responses API.",
+      ),
   })
   .describe("A streaming event that indicated the response was queued.");

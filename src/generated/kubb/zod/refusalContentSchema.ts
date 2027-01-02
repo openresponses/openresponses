@@ -12,7 +12,6 @@ export const refusalContentSchema = z
   .object({
     type: z
       .enum(["refusal"])
-      .default("refusal")
       .describe("The type of the refusal. Always `refusal`."),
     refusal: z.string().describe("The refusal explanation from the model."),
   })

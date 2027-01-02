@@ -13,12 +13,16 @@ export const responseCreatedStreamingEventSchema = z
   .object({
     type: z
       .enum(["response.created"])
-      .default("response.created")
       .describe("The type of the event, always `response.created`."),
     sequence_number: z
       .number()
       .int()
       .describe("The sequence number of the event that was emitted."),
-    response: z.lazy(() => responseResourceSchema).and(z.any()),
+    response: z
+      .lazy(() => responseResourceSchema)
+      .and(z.unknown())
+      .describe(
+        "The complete response object that was returned by the Responses API.",
+      ),
   })
   .describe("A streaming event that indicated the response was created.");

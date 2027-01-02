@@ -69,7 +69,7 @@ test("generated Zod preserves reference parsing and unknown-field behavior", asy
     expect(
       createResponseBodySchema.parse({
         text,
-        tool_choice: { name: "run", future_option: true },
+        tool_choice: { type: "function", name: "run", future_option: true },
         tools: [{ type: "function", name: "run", future_option: true }],
         future_option: true,
       }),
@@ -107,7 +107,8 @@ test("generated Zod preserves reference parsing and unknown-field behavior", asy
     for (const input of [
       { text: { verbosity: "invalid" } },
       { text: 1 },
-      { tool_choice: { name: 1 } },
+      { tool_choice: { name: "run" } },
+      { tool_choice: { type: "function", name: 1 } },
     ]) {
       expect(createResponseBodySchema.safeParse(input).success).toBe(false);
     }

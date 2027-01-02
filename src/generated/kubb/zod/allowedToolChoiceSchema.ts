@@ -8,7 +8,7 @@ import { toolChoiceValueEnumSchema } from "./toolChoiceValueEnumSchema.ts";
 import { z } from "zod";
 
 export const allowedToolChoiceSchema = z.object({
-  type: z.enum(["allowed_tools"]).default("allowed_tools"),
+  type: z.enum(["allowed_tools"]),
   tools: z.array(z.lazy(() => functionToolChoiceSchema)),
   mode: z.lazy(() => toolChoiceValueEnumSchema),
 });

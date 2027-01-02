@@ -6,6 +6,6 @@
 import { z } from "zod";
 
 export const functionToolChoiceSchema = z.object({
-  type: z.enum(["function"]).default("function"),
+  type: z.enum(["function"]),
   name: z.optional(z.string()),
 });

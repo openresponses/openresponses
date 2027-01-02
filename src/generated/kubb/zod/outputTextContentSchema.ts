@@ -3,8 +3,8 @@
  * Do not edit manually.
  */
 
-import { annotationSchema } from "./annotationSchema.ts";
 import { logProbSchema } from "./logProbSchema.ts";
+import { urlCitationBodySchema } from "./urlCitationBodySchema.ts";
 import { z } from "zod";
 
 /**
@@ -14,14 +14,15 @@ export const outputTextContentSchema = z
   .object({
     type: z
       .enum(["output_text"])
-      .default("output_text")
       .describe("The type of the output text. Always `output_text`."),
     text: z.string().describe("The text output from the model."),
     annotations: z
       .array(
         z
-          .lazy(() => annotationSchema)
-          .describe("An annotation that applies to a span of output text."),
+          .lazy(() => urlCitationBodySchema)
+          .describe(
+            "A citation for a web resource used to generate a model response.",
+          ),
       )
       .describe("The annotations of the text output."),
     logprobs: z.optional(

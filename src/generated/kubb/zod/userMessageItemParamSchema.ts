@@ -9,15 +9,13 @@ import { inputTextContentParamSchema } from "./inputTextContentParamSchema.ts";
 import { z } from "zod";
 
 export const userMessageItemParamSchema = z.object({
-  id: z.optional(z.union([z.string(), z.null()])),
-  type: z
-    .enum(["message"])
-    .default("message")
-    .describe("The item type. Always `message`."),
-  role: z
-    .enum(["user"])
-    .default("user")
-    .describe("The message role. Always `user`."),
+  id: z.optional(
+    z
+      .union([z.string(), z.null()])
+      .describe("The unique ID of this message item."),
+  ),
+  type: z.enum(["message"]).describe("The item type. Always `message`."),
+  role: z.enum(["user"]).describe("The message role. Always `user`."),
   content: z
     .union([
       z.array(
@@ -33,6 +31,8 @@ export const userMessageItemParamSchema = z.object({
       ),
       z.string(),
     ])
-    .describe("The message content, as an array of content parts."),
-  status: z.optional(z.union([z.string(), z.null()])),
+    .describe("The message content, as a string or an array of content parts."),
+  status: z.optional(
+    z.union([z.string(), z.null()]).describe("The status of the message item."),
+  ),
 });

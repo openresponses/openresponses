@@ -12,7 +12,6 @@ export const reasoningTextContentSchema = z
   .object({
     type: z
       .enum(["reasoning_text"])
-      .default("reasoning_text")
       .describe("The type of the reasoning text. Always `reasoning_text`."),
     text: z.string().describe("The reasoning text from the model."),
   })

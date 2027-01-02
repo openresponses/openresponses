@@ -3,7 +3,7 @@
  * Do not edit manually.
  */
 
-import { annotationSchema } from "./annotationSchema.ts";
+import { urlCitationBodySchema } from "./urlCitationBodySchema.ts";
 import { z } from "zod";
 
 /**
@@ -13,7 +13,6 @@ export const responseOutputTextAnnotationAddedStreamingEventSchema = z
   .object({
     type: z
       .enum(["response.output_text.annotation.added"])
-      .default("response.output_text.annotation.added")
       .describe(
         "The type of the event, always `response.output_text.annotation.added`.",
       ),
@@ -34,10 +33,9 @@ export const responseOutputTextAnnotationAddedStreamingEventSchema = z
       .number()
       .int()
       .describe("The index of the annotation that was added."),
-    annotation: z.union([
-      z.lazy(() => annotationSchema).and(z.any()),
-      z.null(),
-    ]),
+    annotation: z
+      .union([z.lazy(() => urlCitationBodySchema).and(z.unknown()), z.null()])
+      .describe("An annotation that applies to a span of output text."),
   })
   .describe(
     "A streaming event that indicated an output text annotation was added.",

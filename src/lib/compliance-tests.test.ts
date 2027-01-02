@@ -1,8 +1,10 @@
 import { describe, expect, it } from "bun:test";
+import { compactResourceSchema } from "../generated/kubb/zod/compactResourceSchema";
+import { responseResourceSchema } from "../generated/kubb/zod/responseResourceSchema";
 import { webSocketErrorEventSchema } from "../generated/kubb/zod/webSocketErrorEventSchema";
 import { webSocketResponseCreateEventSchema } from "../generated/kubb/zod/webSocketResponseCreateEventSchema";
 import { testTemplates } from "./compliance-tests";
-import { parseStreamingEventData } from "./sse-parser";
+import { parseStreamingEventData, streamingEventSchema } from "./sse-parser";
 
 const websocketTemplateIds = [
   "websocket-response",
@@ -132,5 +134,129 @@ describe("WebSocket compliance coverage", () => {
         transport: "websocket",
       }).validationResult.success,
     ).toBe(true);
+  });
+});
+
+describe("Required discriminator validation", () => {
+  const validResponse = {
+    id: "resp_1",
+    object: "response",
+    created_at: 1,
+    completed_at: null,
+    status: "completed",
+    incomplete_details: null,
+    model: "test-model",
+    previous_response_id: null,
+    instructions: null,
+    output: [],
+    error: null,
+    tools: [],
+    tool_choice: "auto",
+    truncation: "disabled",
+    parallel_tool_calls: true,
+    text: { format: { type: "text" } },
+    top_p: 1,
+    presence_penalty: 0,
+    frequency_penalty: 0,
+    top_logprobs: 0,
+    temperature: 1,
+    reasoning: null,
+    usage: null,
+    max_output_tokens: null,
+    max_tool_calls: null,
+    store: false,
+    background: false,
+    service_tier: "default",
+    metadata: {},
+    safety_identifier: null,
+    prompt_cache_key: null,
+  };
+
+  it("rejects response payloads missing required object or nested type discriminators", () => {
+    expect(responseResourceSchema.safeParse(validResponse).success).toBe(true);
+
+    const { object: _omittedObject, ...responseWithoutObject } = validResponse;
+    expect(
+      responseResourceSchema.safeParse(responseWithoutObject).success,
+    ).toBe(false);
+
+    const responseWithUntypedMessage = {
+      ...validResponse,
+      output: [
+        {
+          id: "msg_1",
+          status: "completed",
+          role: "assistant",
+          content: [{ type: "output_text", text: "hi", annotations: [] }],
+        },
+      ],
+    };
+    expect(
+      responseResourceSchema.safeParse(responseWithUntypedMessage).success,
+    ).toBe(false);
+
+    const responseWithUntypedContent = {
+      ...validResponse,
+      output: [
+        {
+          type: "message",
+          id: "msg_1",
+          status: "completed",
+          role: "assistant",
+          content: [{ text: "hi", annotations: [] }],
+        },
+      ],
+    };
+    expect(
+      responseResourceSchema.safeParse(responseWithUntypedContent).success,
+    ).toBe(false);
+  });
+
+  it("rejects compact resources missing the required object discriminator", () => {
+    const validCompact = {
+      id: "cmp_1",
+      object: "response.compaction",
+      created_at: 1,
+      output: [],
+      usage: {
+        input_tokens: 1,
+        output_tokens: 1,
+        total_tokens: 2,
+        input_tokens_details: { cached_tokens: 0 },
+        output_tokens_details: { reasoning_tokens: 0 },
+      },
+    };
+    expect(compactResourceSchema.safeParse(validCompact).success).toBe(true);
+
+    const { object: _omittedObject, ...compactWithoutObject } = validCompact;
+    expect(compactResourceSchema.safeParse(compactWithoutObject).success).toBe(
+      false,
+    );
+  });
+
+  it("rejects streaming and WebSocket events missing required type discriminators", () => {
+    expect(
+      streamingEventSchema.safeParse({
+        sequence_number: 1,
+        response: validResponse,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      webSocketResponseCreateEventSchema.safeParse({
+        model: "test-model",
+        input: "hello",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      webSocketErrorEventSchema.safeParse({
+        status: 400,
+        error: {
+          code: "invalid_request_error",
+          message: "Bad request",
+        },
+      }).success,
+    ).toBe(false);
   });
 });

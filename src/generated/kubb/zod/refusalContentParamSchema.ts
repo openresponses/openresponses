@@ -6,9 +6,6 @@
 import { z } from "zod";
 
 export const refusalContentParamSchema = z.object({
-  type: z
-    .enum(["refusal"])
-    .default("refusal")
-    .describe("The content type. Always `refusal`."),
+  type: z.enum(["refusal"]).describe("The content type. Always `refusal`."),
   refusal: z.string().max(10485760).describe("The refusal text."),
 });

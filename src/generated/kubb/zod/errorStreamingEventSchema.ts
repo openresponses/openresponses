@@ -11,14 +11,16 @@ import { z } from "zod";
  */
 export const errorStreamingEventSchema = z
   .object({
-    type: z
-      .enum(["error"])
-      .default("error")
-      .describe("The type of the event, always `error`."),
+    type: z.enum(["error"]).describe("The type of the event, always `error`."),
     sequence_number: z
       .number()
       .int()
       .describe("The sequence number of the event that was emitted."),
-    error: z.lazy(() => errorPayloadSchema).and(z.any()),
+    error: z
+      .lazy(() => errorPayloadSchema)
+      .and(z.unknown())
+      .describe(
+        "An error payload that was emitted for a streaming error event.",
+      ),
   })
   .describe("A streaming event that indicated an error was emitted.");

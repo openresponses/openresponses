@@ -6,5 +6,5 @@
 import { z } from "zod";
 
 export const textResponseFormatSchema = z.object({
-  type: z.enum(["text"]).default("text"),
+  type: z.enum(["text"]),
 });

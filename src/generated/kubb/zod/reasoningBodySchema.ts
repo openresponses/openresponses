@@ -20,7 +20,6 @@ export const reasoningBodySchema = z
   .object({
     type: z
       .enum(["reasoning"])
-      .default("reasoning")
       .describe("The type of the item. Always `reasoning`."),
     id: z.string().describe("The unique ID of the reasoning item."),
     content: z.optional(

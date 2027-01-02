@@ -13,7 +13,6 @@ export const responseOutputTextDoneStreamingEventSchema = z
   .object({
     type: z
       .enum(["response.output_text.done"])
-      .default("response.output_text.done")
       .describe("The type of the event, always `response.output_text.done`."),
     sequence_number: z
       .number()
