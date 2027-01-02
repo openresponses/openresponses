@@ -12,7 +12,6 @@ export const responseFunctionCallArgumentsDeltaStreamingEventSchema = z
   .object({
     type: z
       .enum(["response.function_call_arguments.delta"])
-      .default("response.function_call_arguments.delta")
       .describe(
         "The type of the event, always `response.function_call_arguments.delta`.",
       ),

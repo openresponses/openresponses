@@ -13,12 +13,16 @@ export const responseInProgressStreamingEventSchema = z
   .object({
     type: z
       .enum(["response.in_progress"])
-      .default("response.in_progress")
       .describe("The type of the event, always `response.in_progress`."),
     sequence_number: z
       .number()
       .int()
       .describe("The sequence number of the event that was emitted."),
-    response: z.lazy(() => responseResourceSchema).and(z.any()),
+    response: z
+      .lazy(() => responseResourceSchema)
+      .and(z.unknown())
+      .describe(
+        "The complete response object that was returned by the Responses API.",
+      ),
   })
   .describe("A streaming event that indicated the response was in progress.");

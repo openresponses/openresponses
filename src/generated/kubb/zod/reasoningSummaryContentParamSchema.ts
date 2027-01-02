@@ -8,7 +8,6 @@ import { z } from "zod";
 export const reasoningSummaryContentParamSchema = z.object({
   type: z
     .enum(["summary_text"])
-    .default("summary_text")
     .describe("The content type. Always `summary_text`."),
   text: z.string().max(10485760).describe("The reasoning summary text."),
 });

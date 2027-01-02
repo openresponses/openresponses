@@ -12,7 +12,6 @@ export const responseRefusalDoneStreamingEventSchema = z
   .object({
     type: z
       .enum(["response.refusal.done"])
-      .default("response.refusal.done")
       .describe("The type of the event, always `response.refusal.done`."),
     sequence_number: z
       .number()

@@ -6,7 +6,7 @@
 import { z } from "zod";
 
 export const jsonSchemaResponseFormatSchema = z.object({
-  type: z.enum(["json_schema"]).default("json_schema"),
+  type: z.enum(["json_schema"]),
   name: z.string(),
   description: z.union([z.string(), z.null()]),
   schema: z.null(),

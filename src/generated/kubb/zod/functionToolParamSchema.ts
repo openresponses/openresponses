@@ -17,5 +17,5 @@ export const functionToolParamSchema = z.object({
     z.union([z.lazy(() => emptyModelParamSchema), z.null()]),
   ),
   strict: z.optional(z.boolean()),
-  type: z.enum(["function"]).default("function"),
+  type: z.enum(["function"]),
 });

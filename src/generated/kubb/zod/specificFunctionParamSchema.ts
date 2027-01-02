@@ -6,9 +6,6 @@
 import { z } from "zod";
 
 export const specificFunctionParamSchema = z.object({
-  type: z
-    .enum(["function"])
-    .default("function")
-    .describe("The tool to call. Always `function`."),
+  type: z.enum(["function"]).describe("The tool to call. Always `function`."),
   name: z.string().describe("The name of the function tool to call."),
 });

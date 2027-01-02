@@ -12,7 +12,6 @@ export const responseReasoningDeltaStreamingEventSchema = z
   .object({
     type: z
       .enum(["response.reasoning.delta"])
-      .default("response.reasoning.delta")
       .describe("The type of the event, always `response.reasoning.delta`."),
     sequence_number: z
       .number()

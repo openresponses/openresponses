@@ -12,7 +12,6 @@ export const responseFunctionCallArgumentsDoneStreamingEventSchema = z
   .object({
     type: z
       .enum(["response.function_call_arguments.done"])
-      .default("response.function_call_arguments.done")
       .describe(
         "The type of the event, always `response.function_call_arguments.done`.",
       ),

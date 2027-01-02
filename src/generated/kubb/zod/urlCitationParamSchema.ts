@@ -8,7 +8,6 @@ import { z } from "zod";
 export const urlCitationParamSchema = z.object({
   type: z
     .enum(["url_citation"])
-    .default("url_citation")
     .describe("The citation type. Always `url_citation`."),
   start_index: z
     .number()

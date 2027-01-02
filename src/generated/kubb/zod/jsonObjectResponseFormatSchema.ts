@@ -6,5 +6,5 @@
 import { z } from "zod";
 
 export const jsonObjectResponseFormatSchema = z.object({
-  type: z.enum(["json_object"]).default("json_object"),
+  type: z.enum(["json_object"]),
 });

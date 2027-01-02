@@ -12,7 +12,6 @@ export const inputTextContentSchema = z
   .object({
     type: z
       .enum(["input_text"])
-      .default("input_text")
       .describe("The type of the input item. Always `input_text`."),
     text: z.string().describe("The text input to the model."),
   })

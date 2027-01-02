@@ -12,7 +12,6 @@ export const urlCitationBodySchema = z
   .object({
     type: z
       .enum(["url_citation"])
-      .default("url_citation")
       .describe("The type of the URL citation. Always `url_citation`."),
     url: z.string().describe("The URL of the web resource."),
     start_index: z

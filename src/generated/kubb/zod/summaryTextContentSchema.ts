@@ -12,7 +12,6 @@ export const summaryTextContentSchema = z
   .object({
     type: z
       .enum(["summary_text"])
-      .default("summary_text")
       .describe("The type of the object. Always `summary_text`."),
     text: z
       .string()

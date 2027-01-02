@@ -20,7 +20,6 @@ export const responseReasoningSummaryPartAddedStreamingEventSchema = z
   .object({
     type: z
       .enum(["response.reasoning_summary_part.added"])
-      .default("response.reasoning_summary_part.added")
       .describe(
         "The type of the event, always `response.reasoning_summary_part.added`.",
       ),
