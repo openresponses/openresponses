@@ -117,3 +117,37 @@ describe("getTypeSummary", () => {
     }
   });
 });
+
+describe("reference property links", () => {
+  test.each([
+    "openapi.json",
+    "2026-01-15/openapi.json",
+    "2026-04-24/openapi.json",
+  ])("links nested types to sections rendered for %s", (path) => {
+    const published: OpenApiDocument = JSON.parse(
+      readFileSync(
+        new URL(`../../../public/openapi/${path}`, import.meta.url),
+        "utf8",
+      ),
+    );
+    const { sections } = buildReferenceIndex(published, {
+      $ref: "#/components/schemas/CreateResponseBody",
+    });
+    const property = (owner: string, name: string) =>
+      sections.objects
+        .find((section) => section.name === owner)
+        ?.rows.find((row) => row.name === name);
+
+    expect(property("ReasoningItemParam", "summary")).toMatchObject({
+      typeSummary: "ReasoningSummaryContentParam[]",
+      typeLinkId: "object-ReasoningSummaryContentParam",
+    });
+    expect(property("AllowedToolsParam", "mode")?.typeLinkId).toBe(
+      "enum-ToolChoiceValueEnum",
+    );
+    expect(property("AllowedToolsParam", "tools")?.typeLinkId).toBe(
+      sections.byName.get("SpecificToolChoiceParam")?.id,
+    );
+    expect(property("ReasoningItemParam", "type")?.typeLinkId).toBeNull();
+  });
+});

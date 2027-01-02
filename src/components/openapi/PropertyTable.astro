@@ -1,4 +1,5 @@
 ---
+import TypeBadgeGroup from "./TypeBadgeGroup.astro";
 import EnumValues from "./EnumValues.astro";
 import UnionVariantBadges from "./UnionVariantBadges.astro";
 import AddedIn from "../AddedIn.astro";
@@ -28,9 +29,7 @@ const { rows } = Astro.props as Props;
             </>
             {row.addedIn && <AddedIn version={row.addedIn} compact />}
           </div>
-          <div class="parameter-type">
-            <code>{row.typeSummary}</code>
-          </div>
+          <TypeBadgeGroup row={row} />
         </div>
         <div class="parameter-description">
           {row.description && (

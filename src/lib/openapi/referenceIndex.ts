@@ -28,6 +28,8 @@ export type InlineRow = {
   enumValues: EnumValue[];
   enumDescriptions: EnumDescriptions;
   literalValue: string | null;
+  isUnion: boolean;
+  typeLinkId: string | null;
   unionVariants: ParameterUnionVariant[];
   addedIn: string | null;
 };
@@ -39,20 +41,9 @@ export type ParameterUnionVariant = {
   groupVariants?: ParameterUnionVariant[];
 };
 
-export type ParameterRow = {
-  name: string;
-  typeSummary: string;
-  description: string;
-  required: boolean;
-  enumValues: EnumValue[];
-  enumDescriptions: EnumDescriptions;
-  literalValue: string | null;
+export type ParameterRow = InlineRow & {
   inlineable: boolean;
   inlineRows: InlineRow[];
-  isUnion: boolean;
-  unionVariants: ParameterUnionVariant[];
-  typeLinkId: string | null;
-  addedIn: string | null;
 };
 
 export type SectionKind = "enum" | "union" | "object";
@@ -131,6 +122,8 @@ const buildInlineRows = (
       enumValues,
       enumDescriptions,
       literalValue,
+      isUnion: unionVariants.length > 0,
+      typeLinkId: getTypeLinkId(prop, sections, getInlineable(doc, prop)),
       unionVariants,
       addedIn: getAddedIn(doc, prop),
     };
@@ -150,6 +143,16 @@ const getRefNameDeep = (schema?: OpenApiSchemaExt | null): string | null => {
     }
   }
   return null;
+};
+
+const getTypeLinkId = (
+  schema: OpenApiSchemaExt,
+  sections: ReferenceSections,
+  inlineable: boolean,
+): string | null => {
+  if (inlineable) return null;
+  const name = getRefNameDeep(schema);
+  return name ? (sections.byName.get(name)?.id ?? null) : null;
 };
 
 const getSchemaKind = (
@@ -418,12 +421,6 @@ const buildParameterRows = (
     );
 
     const isUnion = unionVariants.length > 0;
-    const typeRefName = getRefNameDeep(prop as OpenApiSchemaExt);
-    const typeLinkId =
-      !inlineable && typeRefName
-        ? (sections.byName.get(typeRefName)?.id ?? null)
-        : null;
-
     return {
       name,
       typeSummary: getTypeSummary(doc, prop),
@@ -438,7 +435,7 @@ const buildParameterRows = (
         : [],
       isUnion,
       unionVariants,
-      typeLinkId,
+      typeLinkId: getTypeLinkId(prop, sections, inlineable),
       addedIn: getAddedIn(doc, prop as OpenApiSchemaExt),
     } satisfies ParameterRow;
   });
